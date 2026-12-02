@@ -72,6 +72,26 @@ export async function sendEmailSignIn(email: string) {
   if (error) throw error;
 }
 
+/**
+ * The App Review demo account. Apple needs a username and password to review
+ * sign-in, but Bondly's sign-in is passwordless, so typing this one address
+ * shows a password field. The account and its password are made by hand in
+ * Supabase (Authentication → Users → Add user, auto-confirmed) and given to
+ * Apple in App Store Connect. The password is never kept in the app.
+ */
+export const REVIEW_EMAIL = 'zal.studio.25+appreview@gmail.com';
+
+export function isReviewEmail(email: string) {
+  return email.trim().toLowerCase() === REVIEW_EMAIL;
+}
+
+/** Password sign-in, only offered for the App Review demo account. */
+export async function signInWithReviewPassword(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  if (error) throw error;
+  return true;
+}
+
 /** Opens Google sign-in in a secure browser sheet. Returns false if cancelled. */
 export async function signInWithGoogle() {
   const redirectTo = authRedirectUrl();
@@ -125,6 +145,9 @@ export function friendlyAuthError(e: unknown) {
   }
   if (/flow state|code verifier|both auth code and code verifier/i.test(message)) {
     return 'This link was already used, or was requested from another phone. Ask for a new email on this phone and open the newest link.';
+  }
+  if (/invalid login credentials/i.test(message)) {
+    return 'That email and password don’t match.';
   }
   if (/rate limit|too many/i.test(message)) {
     return 'Too many attempts. Please wait a minute and try again.';

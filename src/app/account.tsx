@@ -29,9 +29,11 @@ import { useJournal } from '@/features/reflect/journal';
 import {
   appleSignInAvailable,
   friendlyAuthError,
+  isReviewEmail,
   sendEmailSignIn,
   signInWithApple,
   signInWithGoogle,
+  signInWithReviewPassword,
 } from '@/features/account/auth';
 
 export default function AccountScreen() {
@@ -60,9 +62,10 @@ export default function AccountScreen() {
 
 function SignIn({ onDone }: { onDone: () => void }) {
   const [appleAvailable, setAppleAvailable] = useState(false);
-  const [busy, setBusy] = useState<'apple' | 'google' | 'email' | 'resend' | null>(null);
+  const [busy, setBusy] = useState<'apple' | 'google' | 'email' | 'resend' | 'password' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   /** Seconds until another email can be sent (Supabase allows one a minute). */
   const [cooldown, setCooldown] = useState(0);
@@ -92,6 +95,8 @@ function SignIn({ onDone }: { onDone: () => void }) {
   };
 
   const validEmail = /^\S+@\S+\.\S+$/.test(email.trim());
+  /** Only the App Review demo account signs in with a password. */
+  const reviewer = isReviewEmail(email);
 
   return (
     <>
@@ -185,19 +190,41 @@ function SignIn({ onDone }: { onDone: () => void }) {
             autoCorrect={false}
             style={[styles.input, !email && styles.placeholder]}
           />
-          <PrimaryButton
-            label={busy === 'email' ? 'Sending…' : 'Email me a sign-in link'}
-            disabled={!validEmail || busy !== null}
-            onPress={() =>
-              run('email', async () => {
-                const address = email.trim().toLowerCase();
-                await sendEmailSignIn(address);
-                setSentTo(address);
-                setResent(false);
-                setCooldown(60);
-              })
-            }
-          />
+          {reviewer ? (
+            <>
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Password"
+                placeholderTextColor={Palette.inkMuted}
+                secureTextEntry
+                textContentType="password"
+                autoComplete="password"
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={[styles.input, !password && styles.placeholder]}
+              />
+              <PrimaryButton
+                label={busy === 'password' ? 'Signing in…' : 'Sign in'}
+                disabled={!password || busy !== null}
+                onPress={() => run('password', () => signInWithReviewPassword(email, password))}
+              />
+            </>
+          ) : (
+            <PrimaryButton
+              label={busy === 'email' ? 'Sending…' : 'Email me a sign-in link'}
+              disabled={!validEmail || busy !== null}
+              onPress={() =>
+                run('email', async () => {
+                  const address = email.trim().toLowerCase();
+                  await sendEmailSignIn(address);
+                  setSentTo(address);
+                  setResent(false);
+                  setCooldown(60);
+                })
+              }
+            />
+          )}
         </View>
       )}
 

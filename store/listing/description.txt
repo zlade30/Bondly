@@ -42,7 +42,7 @@ Bondly works without an account: your lessons, check-ins and journal stay on you
 SUBSCRIPTION
 Start with a free trial, then choose weekly, monthly or yearly access, or unlock Bondly forever with a one-time purchase. Payment is charged to your Apple Account when you confirm your purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period, and your account is charged for renewal within 24 hours before the period ends. You can manage or cancel your subscription in your App Store account settings. Any unused part of a free trial is forfeited when you buy a subscription.
 
-Terms of Use: https://zlade30.github.io/Bondly/terms.html
-Privacy Policy: https://zlade30.github.io/Bondly/privacy.html
+Terms of Use (EULA): https://zlade30.github.io/Bondly/terms
+Privacy Policy: https://zlade30.github.io/Bondly/privacy
 
 Bondly teaches everyday relationship skills. It isn't therapy or a substitute for professional help. If you're in a relationship where you feel unsafe, please reach out to a local support service.
